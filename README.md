@@ -2,9 +2,9 @@
 
 Customers browse nearby restaurants, order meals and reopen receipts. Restaurant owners manage their menus. The **React** and **React Native** clients share a **Node.js/Express API** backed by **MongoDB**. A separate **C++17** service ranks products over TCP.
 
-I’m **Andashaw Tefalet**, Scrum Master and one of three developers on this academic project. I worked on the [C++ parser, REST endpoints and client integration](#my-contributions).
+I’m Andashaw Tefalet, one of three developers who built this platform at Bar-Ilan University. My development work spanned the REST API, the C++ service, and both web and mobile applications. Alongside my development responsibilities, I served as the team’s Scrum Master.
 
-[Run locally](#getting-started) · [System architecture](#system-architecture) · [Try the recommendation engine](docs/recommendations.md)
+[Selected Contributions](#selected-contributions) · [Run locally](#getting-started) · [System architecture](#system-architecture) · [Try the recommendation engine](docs/recommendations.md)
 
 ## Application Preview
 
@@ -32,13 +32,16 @@ These screenshots use sample restaurants and accounts. The mobile views show the
 - **Owners** can create restaurants and add or remove dishes. The API checks the owner’s role and restaurant ownership.
 - **Order history** stores item names, prices and quantities at checkout. Customers can reopen a receipt from either client.
 
-## My Contributions
+## Selected Contributions
 
-I helped coordinate our Jira sprints as Scrum Master. My development work spanned the command protocol, API and both clients.
+Throughout the project, I collaborated with my teammates to develop features, integrate system components, and resolve technical challenges. As Scrum Master, I also helped coordinate our sprints and development workflow using Jira.
 
-- **C++** — Implemented [command parsing](https://github.com/AndyTefalet/Food-Delivery-Platform/commit/c46d8f93ab8f588887f15aa5fa10fb5203771f25) and the [adapter](https://github.com/AndyTefalet/Food-Delivery-Platform/commit/c36ea908c0113eba19bc7232d621f403c1e12229) that captures command output for the socket server. Wrote [GoogleTest cases](https://github.com/AndyTefalet/Food-Delivery-Platform/commit/743701dd137435ff68a0fc3279abce676229f7b7) for the responses.
-- **REST API** — Added the initial [routes and controllers](https://github.com/AndyTefalet/Food-Delivery-Platform/commit/394e751763eeb35061461f923c93c28f533da562) for restaurants, products, orders and search. Helped [connect the API and seed the catalog](https://github.com/AndyTefalet/Food-Delivery-Platform/commit/a5e6218f5d58ddca704169e8e6a15e8c4f973925).
-- **Web and mobile** — Added [registration validation](https://github.com/AndyTefalet/Food-Delivery-Platform/commit/7eed1e41af3c3c2bb6d10bf56c8e53f272e23676) and fixed [stale restaurant and menu data](https://github.com/AndyTefalet/Food-Delivery-Platform/commit/9aecafeac78bbde8feee78c91c4c809ab2858e21) when returning to a mobile screen.
+Below are selected examples of my technical contributions.
+
+- **Backend & REST API** — I implemented the initial [routes and controllers](https://github.com/AndyTefalet/Food-Delivery-Platform/commit/394e751763eeb35061461f923c93c28f533da562) for restaurants, products, orders, and search. I [registered the routes in Express and added catalog seeding](https://github.com/AndyTefalet/Food-Delivery-Platform/commit/a5e6218f5d58ddca704169e8e6a15e8c4f973925) so both clients could load sample restaurants and menus on first launch.
+- **C++ & TCP Communication** — I extended the [command parser](https://github.com/AndyTefalet/Food-Delivery-Platform/commit/c46d8f93ab8f588887f15aa5fa10fb5203771f25) to handle `POST` requests for creating user histories and `GET` requests for recommendations. I built the [adapter](https://github.com/AndyTefalet/Food-Delivery-Platform/commit/c36ea908c0113eba19bc7232d621f403c1e12229) that captures command output so the TCP server can send it back to the client.
+- **Web & Mobile Development** — I added [password validation and confirmation](https://github.com/AndyTefalet/Food-Delivery-Platform/commit/7eed1e41af3c3c2bb6d10bf56c8e53f272e23676) to the React registration form. In React Native, I [updated the restaurant and menu screens](https://github.com/AndyTefalet/Food-Delivery-Platform/commit/9aecafeac78bbde8feee78c91c4c809ab2858e21) to fetch fresh data whenever they regain focus, so users see changes without a manual reload.
+- **Testing** — I wrote [GoogleTest cases](https://github.com/AndyTefalet/Food-Delivery-Platform/commit/743701dd137435ff68a0fc3279abce676229f7b7) to verify the exact responses the C++ adapter returns for valid recommendation requests and invalid commands, including the spacing between product IDs and the trailing newline.
 
 ## System Architecture
 
@@ -116,4 +119,6 @@ The suites cover 39 C++ cases and two React flows. See the [verification guide](
 
 ## Team & Acknowledgments
 
-**Ilay Helfgott**, **Andashaw Tefalet** and **Ido Naor** built this project as a team of three at Bar-Ilan University. We used Jira sprints, feature branches and pull requests. The project draws inspiration from food delivery platforms and has no official affiliation with Wolt.
+**Ilay Helfgott**, **Andashaw Tefalet**, and **Ido Naor** built this platform together at Bar-Ilan University. Throughout the project, we planned sprints in Jira, reviewed each other’s pull requests, and worked together to resolve integration issues as we merged our feature branches.
+
+The project draws inspiration from food delivery platforms and has no official affiliation with Wolt.
