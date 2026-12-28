@@ -1,16 +1,19 @@
-# exclude node_modules folders at all levels in the project
-node_modules/
-client/node_modules/
+# Only send build inputs to the Docker daemon.
+*
+!CMakeLists.txt
+!package.json
+!package-lock.json
+!src/
+!tests/
+!client/
+client/*
+!client/package.json
+!client/package-lock.json
+!client/public/
+!client/src/
 **/node_modules/
-
-# git files and settings
-.git/
-.gitignore
-.env
-
-# docker-related files themselves (so they are not included in the image)
-Dockerfile
-Dockerfile.node
-Dockerfile.web
-.dockerignore
-docker-compose.yml
+**/.env*
+**/.DS_Store
+**/*.log
+**/*.pem
+**/*.key

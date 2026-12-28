@@ -1,25 +1,49 @@
-# CMake and build directories
+# Runtime configuration and local credentials
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+*.mobileprovision
+.npmrc
+
+# CMake, local binaries and test output
 build/
 build_local/
+cmake-build-*/
 CMakeFiles/
 CMakeCache.txt
 cmake_install.cmake
 Makefile
 CTestTestfile.cmake
-
-# Temporary test data
-data/test_*.txt
-
-# Visual Studio Code settings
-.vscode/
-
-# Executables
+Testing/
 wolt_app
 runTests
+recommender_unit_test
+storage_tests
 test_suite
+test_users.txt
+data/*
+!data/.gitkeep
+!data/users.example.txt
 
-# Node
+# JavaScript, Expo and Python
 node_modules/
+.expo/
+dist/
+coverage/
+*.log
+__pycache__/
+*.pyc
+.venv/
 
-# Environment variables
-.env
+# Local editors and OS metadata
+.vscode/
+.idea/
+.claude/
+.DS_Store
+Thumbs.db
+*.swp
