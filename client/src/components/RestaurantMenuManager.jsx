@@ -1,3 +1,4 @@
+import { API_URL } from '../api';
 import React, { useState, useEffect } from 'react';
 
 const RestaurantMenuManager = ({ restaurant, onBack }) => {
@@ -14,7 +15,7 @@ const RestaurantMenuManager = ({ restaurant, onBack }) => {
         //  Fetch the real menu directly from the Express server
         const fetchMenu = async () => {
             try {
-                const res = await fetch(`http://localhost:5000/api/products/${restaurant.id}/products`);
+                const res = await fetch(`${API_URL}/api/products/${restaurant.id}/products`);
                 if (res.ok) {
                     const data = await res.json();
                     setProducts(Array.isArray(data) ? data : []);
@@ -39,7 +40,7 @@ const RestaurantMenuManager = ({ restaurant, onBack }) => {
         try {
             const token = localStorage.getItem('token');
             // added /products to the end of the route
-            const response = await fetch(`http://localhost:5000/api/products/${restaurant.id}/products`, {
+            const response = await fetch(`${API_URL}/api/products/${restaurant.id}/products`, {
                 method: 'POST',
                 headers: { 
                     'Content-Type': 'application/json',
@@ -51,7 +52,7 @@ const RestaurantMenuManager = ({ restaurant, onBack }) => {
             if (!response.ok) throw new Error('Failed to save product');
 
             // Re-fetch the updated menu from the server so we get the real product ID
-            const res = await fetch(`http://localhost:5000/api/products/${restaurant.id}/products`);
+            const res = await fetch(`${API_URL}/api/products/${restaurant.id}/products`);
             if (res.ok) {
                 const data = await res.json();
                 setProducts(Array.isArray(data) ? data : []);
@@ -104,7 +105,7 @@ const RestaurantMenuManager = ({ restaurant, onBack }) => {
                                                 
                                                 try {
                                                     const token = localStorage.getItem('token');
-                                                    await fetch(`http://localhost:5000/api/products/${restaurant.id}/products/${product.id}`, {
+                                                    await fetch(`${API_URL}/api/products/${restaurant.id}/products/${product.id}`, {
                                                         method: 'DELETE',
                                                         headers: { 'Authorization': `Bearer ${token}` }
                                                     });

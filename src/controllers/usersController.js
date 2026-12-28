@@ -77,7 +77,7 @@ const login = asyncWrapper(async (req, res) => {
             image: user.image,
             location: user.location
         }, 
-        process.env.JWT_SECRET || 'REDACTED_LOCAL_JWT_VALUE',
+        process.env.JWT_SECRET,
         { expiresIn: '1h' }                    
     );
 

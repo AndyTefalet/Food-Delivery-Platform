@@ -2,7 +2,7 @@ const express = require('express');
 const cors = require('cors'); //  import CORS package to prevent browser blocking
 require('dotenv').config();
 const app = express();
-const port = process.env.PORT || 5000; //  change port to 5000 to avoid conflicts with React server
+const port = process.env.PORT || 5050;
 
 // enable CORS to allow React (from any port) to access the server's API
 app.use(cors());
@@ -22,7 +22,7 @@ const seedDatabase = require('./seed');
 const connectDB = require('./config/db');
 
 app.get('/api/test', (req, res) => {
-    res.status(200).json({ message: "WoltProject Web Server is up and running on port 5000!" });
+    res.status(200).json({ message: "Food Delivery API is running" });
 });
 
 // mount the routes
@@ -47,6 +47,9 @@ app.use((err, req, res, next) => {
 
 async function startServer() {
     try {
+        if (!process.env.JWT_SECRET?.trim()) {
+            throw new Error('Set JWT_SECRET before starting the API.');
+        }
         await connectDB();
         await seedDatabase();
         app.listen(port, '0.0.0.0', () => {

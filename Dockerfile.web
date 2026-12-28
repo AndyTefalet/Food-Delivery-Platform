@@ -1,19 +1,8 @@
-# use the official Node image
 FROM node:20-alpine
-
 WORKDIR /app
-
-# copy package.json files from the client folder
-COPY client/package*.json ./
-
-# install React dependencies
-RUN npm install
-
-# copy all client files
-COPY client/ .
-
-# your React app usually runs inside the container on port 3000
+COPY client/package.json client/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY client/public/ ./public/
+COPY client/src/ ./src/
 EXPOSE 3000
-
-# run React (change to npm run dev if using Vite)
 CMD ["npm", "start"]

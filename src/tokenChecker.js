@@ -9,7 +9,7 @@ function protectedRoute(req, res, next) {
     }
 
     try {
-        const realData = jwt.verify(token, process.env.JWT_SECRET || 'REDACTED_LOCAL_JWT_VALUE');
+        const realData = jwt.verify(token, process.env.JWT_SECRET);
         req.user = realData;
         next();
     } catch (error) {

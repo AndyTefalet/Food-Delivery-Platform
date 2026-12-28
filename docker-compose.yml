@@ -1,59 +1,53 @@
 services:
   mongo:
     image: mongo:7
-    container_name: wolt_mongo_container
-    ports:
-      - "27018:27017"
     volumes:
       - mongo-data:/data/db
-    networks:
-      - wolt-network
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
 
-  #  C++ TCP recommendation server (wolt_app)
   wolt-server:
     build:
       context: .
-      dockerfile: Dockerfile  # the C++ multi-stage build
-    container_name: wolt_server_container
+      dockerfile: Dockerfile
     ports:
-      - "12345:12345"
-    networks:
-      - wolt-network
+      - "127.0.0.1:${TCP_PORT:-12345}:12345"
 
-  #  your backend (Express server)
   backend:
     build:
       context: .
-      dockerfile: Dockerfile.node  # uses the Node Dockerfile
-    container_name: wolt_backend_container
+      dockerfile: Dockerfile.node
     ports:
-      - "5000:5000"  # maps host port 5000 to container port 5000 exposed by Node
+      - "127.0.0.1:${API_PORT:-5050}:5000"
     environment:
-      - PORT=5000
-      - MONGO_URI=mongodb://mongo:27017/wolt
-      - JWT_SECRET=REDACTED_LOCAL_JWT_VALUE
+      PORT: 5000
+      MONGO_URI: mongodb://mongo:27017/food_delivery_demo
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env before starting Compose}
     depends_on:
-      - mongo
-      - wolt-server
-    networks:
-      - wolt-network
+      mongo:
+        condition: service_healthy
+      wolt-server:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5000/api/test').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
 
-  #  your frontend (React application)
   frontend:
     build:
-      context: .                 
-      dockerfile: Dockerfile.web   
-    container_name: wolt_frontend_container
+      context: .
+      dockerfile: Dockerfile.web
     ports:
-      - "3000:3000"  
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
+    environment:
+      REACT_APP_API_URL: http://127.0.0.1:${API_PORT:-5050}
     depends_on:
-      - backend
-    networks:
-      - wolt-network
-
-networks:
-  wolt-network:
-    driver: bridge
+      backend:
+        condition: service_healthy
 
 volumes:
   mongo-data:

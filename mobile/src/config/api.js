@@ -1,7 +1,7 @@
 import { Platform } from "react-native";
 import Constants from "expo-constants";
 
-const API_PORT = 5000;
+const API_PORT = 5050;
 
 // Last-resort fallback if neither the dev server host nor an env override is
 // available (e.g. a production build). Update or override via EXPO_PUBLIC_API_URL.
@@ -26,9 +26,6 @@ function getDevServerHost() {
 }
 
 function getNativeApiUrl() {
-  // Explicit override always wins (point at a remote/staging/prod backend).
-  if (process.env.EXPO_PUBLIC_API_URL) return process.env.EXPO_PUBLIC_API_URL;
-
   const host = getDevServerHost();
   if (host) return `http://${host}:${API_PORT}`;
 
@@ -36,4 +33,5 @@ function getNativeApiUrl() {
 }
 
 export const API_BASE_URL =
-  Platform.OS === "web" ? getWebApiUrl() : getNativeApiUrl();
+  process.env.EXPO_PUBLIC_API_URL ||
+  (Platform.OS === "web" ? getWebApiUrl() : getNativeApiUrl());

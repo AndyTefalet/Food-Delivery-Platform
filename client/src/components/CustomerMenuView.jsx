@@ -1,3 +1,4 @@
+import { API_URL } from '../api';
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext'; 
 
@@ -22,7 +23,7 @@ const CustomerMenuView = ({ restaurant, onBack }) => {
         const fetchMenu = async () => {
             try {
                 // The fix: Added /products to the end of the path
-                const res = await fetch(`http://localhost:5000/api/products/${restaurant.id}/products`);
+                const res = await fetch(`${API_URL}/api/products/${restaurant.id}/products`);
                 if (res.ok) {
                     const data = await res.json();
                     if (Array.isArray(data) && data.length > 0) {
@@ -92,7 +93,7 @@ const CustomerMenuView = ({ restaurant, onBack }) => {
 
         try {
             const token = localStorage.getItem('token'); 
-            const response = await fetch('http://localhost:5000/api/orders', {
+            const response = await fetch(`${API_URL}/api/orders`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

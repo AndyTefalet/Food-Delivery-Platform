@@ -1,3 +1,4 @@
+import { API_URL } from '../api';
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 
@@ -31,7 +32,7 @@ const ManagerConsole = ({ onRestaurantAdded }) => {
         try {
             const token = localStorage.getItem('token');
             //  Sending a real POST request to the Express server
-            const response = await fetch('http://localhost:5000/api/restaurants', {
+            const response = await fetch(`${API_URL}/api/restaurants`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

@@ -1,3 +1,4 @@
+import { API_URL } from '../api';
 import React, { createContext, useState, useContext, useEffect } from 'react';
 
 const AuthContext = createContext(null);
@@ -33,10 +34,10 @@ export const AuthProvider = ({ children }) => {
         setLoading(false);
     }, [token]);
 
-    // Real login against the Express server on port 5000 with immediate state update
+    // Real login against the Express server with immediate state update
     const login = async (email, password, requestedRole) => {
         try {
-            const response = await fetch('http://localhost:5000/api/users/login', {
+            const response = await fetch(`${API_URL}/api/users/login`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email, password, requestedRole }) //  Field name sync with backend
@@ -69,7 +70,7 @@ export const AuthProvider = ({ children }) => {
             return true;
         } catch (err) {
             console.error("Login network error:", err);
-            alert("Network error with the server. Make sure the Express server is running on port 5000.");
+            alert("Network error with the server. Make sure the Express server is running.");
             return false;
         }
     };
@@ -77,7 +78,7 @@ export const AuthProvider = ({ children }) => {
     // Register a new user directly with the Express server
     const register = async (email, password, role, image, location, name) => {
         try {
-            const response = await fetch('http://localhost:5000/api/users/register', {
+            const response = await fetch(`${API_URL}/api/users/register`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 // send the name to the server

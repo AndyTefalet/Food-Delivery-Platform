@@ -1,3 +1,4 @@
+import { API_URL } from '../api';
 import React, { useState, useEffect } from 'react';
 import { useHistory } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -44,7 +45,7 @@ const HomeScreen = ({ defaultView, isDarkMode, setIsDarkMode }) => {
     // Loading restaurants from the Express server only
     const fetchRestaurants = () => {
         setLoading(true);
-        fetch('http://localhost:5000/api/restaurants')
+        fetch(`${API_URL}/api/restaurants`)
             .then(res => res.ok ? res.json() : [])
             .then(data => {
                 setRestaurants(data || []);
@@ -53,7 +54,7 @@ const HomeScreen = ({ defaultView, isDarkMode, setIsDarkMode }) => {
             .catch(err => {
                 console.error("Error fetching restaurants:", err);
                 setRestaurants([]);
-                setError("Cannot connect to the Express server. Ensure the server is running on port 5000.");
+                setError("Cannot connect to the Express server. Ensure the server is running.");
                 setLoading(false);
             });
     };
@@ -66,7 +67,7 @@ const HomeScreen = ({ defaultView, isDarkMode, setIsDarkMode }) => {
     useEffect(() => {
         if (viewMode === 'order_history' && user) {
             const token = localStorage.getItem('token');
-            fetch('http://localhost:5000/api/orders', {
+            fetch(`${API_URL}/api/orders`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             })
                 .then(res => res.ok ? res.json() : [])
@@ -110,7 +111,7 @@ const HomeScreen = ({ defaultView, isDarkMode, setIsDarkMode }) => {
 
     try {
         const token = localStorage.getItem('token');
-        const response = await fetch(`http://localhost:5000/api/restaurants/${restaurantId}`, {
+        const response = await fetch(`${API_URL}/api/restaurants/${restaurantId}`, {
             method: 'DELETE',
             headers: {
                 'Authorization': `Bearer ${token}`
