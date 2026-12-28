@@ -49,11 +49,11 @@ TEST_F(CommandParserTest, ParsesPostCommandSuccess) {
     EXPECT_EQ(cmd->getName(), "post");
 }
 
-TEST_F(CommandParserTest, ReturnsStatusResponseForPostExistingUser) {
-    storage.addUser(1, {101}); // המשתמש כבר קיים
-    auto cmd = parser.parse("PoST 1 102 103"); // פקודת POST למשתמש קיים צריכה להיכשל (400)
-    ASSERT_NE(cmd, nullptr);
-    EXPECT_EQ(cmd->getName(), "status_response");
+TEST_F(CommandParserTest, PostRejectsExistingUserAtExecution) {
+    ASSERT_TRUE(storage.addUser(1, {101}));
+    AndyCLI cli(parser);
+    EXPECT_EQ(cli.processRawCommand("PoST 1 102 103"), "404 Not Found\n");
+    EXPECT_EQ(storage.getProductsByUserId(1), std::vector<int>({101}));
 }
 
 TEST_F(CommandParserTest, HandlesMultipleSpacesInPost) {
@@ -94,11 +94,11 @@ TEST_F(CommandParserTest, AndyCliCapturesOverhauledHelpOutput) {
     std::string response = andyCli.processRawCommand("help");
     
     std::string expectedOutput = 
-        "  DELETE, arguments: [userid] [productid1] [productid2] ...\n"
-        "  GET, arguments: [userid] [productid]\n"
-        "  PATCH, arguments: [userid] [productid1] [productid2] ...\n"
-        "  POST, arguments: [userid] [productid1] [productid2] ...\n"
-        "  help\n";
+        "DELETE, arguments: [userid] [productid1] [productid2] ...\n"
+        "GET, arguments: [userid] [productid]\n"
+        "PATCH, arguments: [userid] [productid1] [productid2] ...\n"
+        "POST, arguments: [userid] [productid1] [productid2] ...\n"
+        "help\n";
         
     EXPECT_EQ(response, expectedOutput);
 }
@@ -119,10 +119,10 @@ TEST_F(CommandParserTest, HandlesMultipleSpacesInPatch) {
     EXPECT_EQ(cmd->getName(), "patch");
 }
 
-TEST_F(CommandParserTest, ReturnsStatusResponseForPatchNonExistingUser) {
-    auto cmd = parser.parse("PAtCH 99 101 102"); // משתמש 99 לא קיים -> 404
-    ASSERT_NE(cmd, nullptr);
-    EXPECT_EQ(cmd->getName(), "status_response");
+TEST_F(CommandParserTest, PatchRejectsNonExistingUserAtExecution) {
+    AndyCLI cli(parser);
+    EXPECT_EQ(cli.processRawCommand("PAtCH 99 101 102"), "404 Not Found\n");
+    EXPECT_FALSE(storage.userExist(99));
 }
 
 TEST_F(CommandParserTest, ReturnsStatusResponseForPatchWithoutProducts) {
@@ -148,10 +148,10 @@ TEST_F(CommandParserTest, ParsesDeleteCommandSuccess) {
     EXPECT_EQ(cmd->getName(), "delete");
 }
 
-TEST_F(CommandParserTest, ReturnsStatusResponseForDeleteNonExistingUser) {
-    auto cmd = parser.parse("DElETE 99 101 102"); // משתמש לא קיים -> 404
-    ASSERT_NE(cmd, nullptr);
-    EXPECT_EQ(cmd->getName(), "status_response");
+TEST_F(CommandParserTest, DeleteRejectsNonExistingUserAtExecution) {
+    AndyCLI cli(parser);
+    EXPECT_EQ(cli.processRawCommand("DElETE 99 101 102"), "404 Not Found\n");
+    EXPECT_FALSE(storage.userExist(99));
 }
 
 TEST_F(CommandParserTest, ReturnsStatusResponseForDeleteWithoutProducts) {

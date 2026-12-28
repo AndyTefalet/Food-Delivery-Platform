@@ -134,14 +134,11 @@ TEST(FileStorageTest, ReloadEmptyStorage) {
 TEST(FileStorageTest, NoDuplicateProducts) {
     std::string path = "data/test_no_duplicate_products.txt";
     FileStorage storage(path);
-    storage.addUser(1, {100, 200});
-    // add to the same user same product.
-    storage.addUser(1, {100, 300});
-
-    std::vector<int> prod = storage.getProductsByUserId(1);
-    
-    // 100 should be only one time in the product list.
-    EXPECT_EQ(prod.size(), 3);
+    storage.deleteData();
+    ASSERT_TRUE(storage.addUser(1, {100, 200}));
+    EXPECT_FALSE(storage.addUser(1, {100, 300}));
+    ASSERT_TRUE(storage.updateUser(1, {100, 300}));
+    EXPECT_EQ(storage.getProductsByUserId(1), std::vector<int>({100, 200, 300}));
 }
 
 // cheack the updete user logic.

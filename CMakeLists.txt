@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.10)
+cmake_minimum_required(VERSION 3.20)
 project(WoltProject)
 
 # Enforce C++17 standard for all team members
@@ -8,18 +8,17 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # Set global include directory so everyone can include from src/
 include_directories(src)
 
-# download and include Google Test framework for unit testing
-include(FetchContent)
-FetchContent_Declare(
-  googletest
-  URL https://github.com/google/googletest/archive/refs/tags/release-1.11.0.zip
-)
-
-# Force gtest to use shared runtime to avoid compilation errors in Linux/Docker
-set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
-
-# download and make available the Google Test framework
-FetchContent_MakeAvailable(googletest)
+# Prefer the distribution package in Docker. Keep the original fallback for local builds.
+find_package(GTest QUIET)
+if(NOT GTest_FOUND)
+    include(FetchContent)
+    FetchContent_Declare(
+        googletest
+        URL https://github.com/google/googletest/archive/refs/tags/release-1.11.0.zip
+    )
+    set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+    FetchContent_MakeAvailable(googletest)
+endif()
 
 # --- Add subdirectories for team modules ---
 # The order is important: storage must be first as other modules depend on it (it will search for cmake files in storage/ and add the library target)
@@ -45,7 +44,8 @@ target_include_directories(wolt_app PUBLIC src)
 # --- Global Test Runner ---
 # This builds an executable dedicated to running Google Tests
 add_executable(runTests 
-    tests/parser_test.cpp 
+    tests/parser_test.cpp
+    src/storage/TestStorage.cpp
     src/RecommandCmake/recommender_test.cpp
 )
 
@@ -55,7 +55,11 @@ target_link_libraries(runTests
     CLILib 
     StorageLib 
     RecommenderLib 
-    gtest_main
+    GTest::gtest_main
 )
 
 target_include_directories(runTests PUBLIC src)
+
+enable_testing()
+file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/data")
+add_test(NAME platform_tests COMMAND runTests)
