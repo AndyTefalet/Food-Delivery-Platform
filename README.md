@@ -1,82 +1,119 @@
-# Wolt Project 3 — Distributed Food‑Delivery & Recommendation System
+# Food Delivery Platform
 
-A four‑tier food‑ordering platform built as an academic systems project. It combines a
-low‑level **C++ TCP recommendation engine**, a **Node.js / Express MVC backend** backed by
-**MongoDB**, a **React** single‑page web client, and a **React Native (Expo)** mobile app.
+Customers browse nearby restaurants, order meals and reopen receipts. Restaurant owners manage their menus. The **React** and **React Native** clients share a **Node.js/Express API** backed by **MongoDB**. A separate **C++17** service ranks products over TCP.
 
-> **Authors:** Ilay Helfgott · Andashaw Tefalet · Ido Naor
-> **Repository:** https://github.com/AndyTefalet/Food-Delivery-Platform (Branch: `assignment_5`)
+I’m **Andashaw Tefalet**, Scrum Master and one of three developers on this academic project. I worked on the [C++ parser, REST endpoints and client integration](#my-contributions).
 
-### ⚠️ Important 
-The final deliverables for this submission are located **exclusively** on the `assignment_5` branch. 
-Please ensure you switch to this branch before building or evaluating the environment: `git checkout assignment_5`
+[Run locally](#getting-started) · [System architecture](#system-architecture) · [Try the recommendation engine](docs/recommendations.md)
 
----
+## Application Preview
 
-## 📚 Technical Documentation (Wiki)
-For detailed architecture, API specs, database schemas, and component breakdown, please refer to the project **[GitHub Wiki](https://github.com/AndyTefalet/Food-Delivery-Platform/wiki)** (mirrored under the `wiki/` directory in this repository):
-* [Architecture Overview](wiki/01-Architecture-Overview.md)
-* [Docker & Execution](wiki/02-Docker-and-Execution.md)
-* [C++ Recommendation Server](wiki/03-Cpp-Recommendation-Server.md)
-* [Node.js Backend API](wiki/04-Nodejs-Backend-API.md)
-* [Database Schemas](wiki/05-Database-Schemas.md)
-* [Frontends (Web & Mobile)](wiki/06-Frontends.md)
+![Nearby restaurants in the React web app, ordered by distance](docs/images/nearby-restaurants.png)
 
----
+<details>
+<summary>See the cart, receipt and mobile views</summary>
 
-## Screenshots
+| Menu and cart | Receipt after checkout |
+|:---:|:---:|
+| ![Three dishes in a cart before checkout](docs/images/menu-and-cart.png) | ![Saved order with the same dishes and total](docs/images/order-receipt.png) |
 
-| | |
-|---|---|
-| Login | ![Login](Images/login.png) |
-| Register | ![Register](Images/register.png) |
-| Home — Manager | ![Home manager](Images/homem.png) |
-| Home — Customer | ![Home customer](Images/homeCustomer.png) |
-| Restaurant Menu | ![Menu](Images/menu.png) |
-| Dark Mode | ![Dark](Images/dark.png) |
-| Add Restaurant | ![Add restaurant](Images/addR.png) |
-| Add Meal | ![Add meal](Images/addM.png) |
-| Order History | ![History](Images/history.png) |
+<p align="center">
+  <img src="docs/images/mobile-restaurants.png" width="265" alt="Customer restaurant list in Expo Web">
+  <img src="docs/images/mobile-owner-dark.png" width="265" alt="Restaurant manager dashboard in dark mode in Expo Web">
+</p>
 
----
+These screenshots use sample restaurants and accounts. The mobile views show the React Native app running in Expo Web.
 
-## Team Workflow (JIRA & Git)
+</details>
 
-The development process was strictly managed using **JIRA** via Agile Sprints, ensuring organized teamwork and continuous integration.
-- **JIRA:** Work was divided into Epics, User Stories, and Tasks. We held regular status meetings (at least twice a week), assigned tasks to specific team members before work began, and tracked progress through designated states (To Do, In Progress, Code Review, Done). Blockers between tasks were actively mapped.
-- **Git & GitHub:** We enforced a strict **Feature Branch** workflow. Every task had a dedicated branch corresponding to its JIRA issue. Code was merged into the main branch exclusively via **Pull Requests (PRs)**. A mandatory Code Review phase was enforced, meaning the team member who opened the PR could not approve it themselves—approval from another team member was required before merging.
+## Key Features
 
----
+- **Customers** can search by name or cuisine, compare distances, adjust quantities and place an order.
+- **Owners** can create restaurants and add or remove dishes. The API checks the owner’s role and restaurant ownership.
+- **Order history** stores item names, prices and quantities at checkout. Customers can reopen a receipt from either client.
 
-### System Execution Instructions
+## My Contributions
 
-**Prerequisites:**
-* **Docker & Docker Compose:** Must be installed and actively running on your machine.
-* **Node.js:** Required to run the React Native/Expo environment.
-* **Android Emulator:** Recommended for evaluation (via Android Studio). 
+I helped coordinate our Jira sprints as Scrum Master. My development work spanned the command protocol, API and both clients.
 
-**Step 1: Initialize Backend & Infrastructure**
-1. Open a terminal in the root directory of the project.
-2. Execute the following command to build and launch MongoDB, the Node.js Backend, and the C++ Recommendation Server:
-   ```bash
-   docker compose up --build
-   ```
-3. Wait until the terminal output confirms that the backend servers are running and listening. Do not close this terminal.
+- **C++** — Implemented [command parsing](https://github.com/AndyTefalet/Food-Delivery-Platform/commit/c46d8f93ab8f588887f15aa5fa10fb5203771f25) and the [adapter](https://github.com/AndyTefalet/Food-Delivery-Platform/commit/c36ea908c0113eba19bc7232d621f403c1e12229) that captures command output for the socket server. Wrote [GoogleTest cases](https://github.com/AndyTefalet/Food-Delivery-Platform/commit/743701dd137435ff68a0fc3279abce676229f7b7) for the responses.
+- **REST API** — Added the initial [routes and controllers](https://github.com/AndyTefalet/Food-Delivery-Platform/commit/394e751763eeb35061461f923c93c28f533da562) for restaurants, products, orders and search. Helped [connect the API and seed the catalog](https://github.com/AndyTefalet/Food-Delivery-Platform/commit/a5e6218f5d58ddca704169e8e6a15e8c4f973925).
+- **Web and mobile** — Added [registration validation](https://github.com/AndyTefalet/Food-Delivery-Platform/commit/7eed1e41af3c3c2bb6d10bf56c8e53f272e23676) and fixed [stale restaurant and menu data](https://github.com/AndyTefalet/Food-Delivery-Platform/commit/9aecafeac78bbde8feee78c91c4c809ab2858e21) when returning to a mobile screen.
 
-**Step 2: Initialize Mobile Application**
-1. Open a **second** terminal in the root directory of the project, then navigate to the mobile directory:
-   ```bash
-   cd mobile
-   ```
-2. Install all required dependencies before the first run:
-   ```bash
-   npm install
-   ```
-3. Start the Expo Metro Bundler. The `-c` flag is mandatory to clear the cache and ensure the app dynamically binds to your local machine's IP address:
-   ```bash
-   npx expo start -c
-   ```
+## System Architecture
 
-**Step 3: Launch and View the App**
-* **Via Android Emulator (Recommended for Graders):** Once the Expo server is running in the second terminal, simply press `a` on your keyboard. This will automatically inject and open the app in your active Android Emulator.
-* **Via Physical Device:** Ensure your smartphone is connected to the exact same private Wi-Fi network as your host machine (e.g., a home router or mobile hotspot). Warning: Do not use public or university Wi-Fi networks, as they typically enforce Client Isolation and will block the connection. Open the Expo Go app and scan the QR code generated in the terminal.
+```mermaid
+flowchart TD
+    Web["React web"] -->|HTTP / JSON| API["Node.js + Express"]
+    Mobile["React Native + Expo"] -->|HTTP / JSON| API
+    API -->|Mongoose| DB[("MongoDB")]
+    API -.->|TCP · VIEW rejected| Engine["C++17 recommender"]
+    Python["Python CLI"] <-->|TCP · line protocol| Engine
+    Engine <-->|Read and write| File[("Local history file")]
+```
+
+### Tech Stack
+
+| Layer | Implementation |
+| --- | --- |
+| [Clients](docs/clients.md) | JavaScript, React Router, React Native, Expo SDK 54, React Navigation |
+| [REST API](docs/api.md) | Node.js, Express 5, JWT bearer tokens |
+| [Storage](docs/data-model.md) | MongoDB 7, Mongoose 8, file storage for the C++ service |
+| [Build and tests](docs/running.md) | Docker Compose, CMake, GoogleTest, Jest, React Testing Library |
+
+### Recommendation System
+
+The C++ engine scores users by shared product history. Among users who viewed the selected item, it gives more weight to those with greater overlap. It excludes previously seen products and returns up to ten IDs.
+
+Try it with the [Python TCP client](docs/recommendations.md). The [product detail handler](docs/architecture.md#product-views) sends `VIEW` with MongoDB IDs. The engine accepts integer IDs and a different command set, so the apps do not display recommendations.
+
+## Getting Started
+
+Install Docker with Compose v2 or later, Git and OpenSSL. Use sample accounts and data for this local demo.
+
+```sh
+git clone https://github.com/AndyTefalet/Food-Delivery-Platform.git
+cd Food-Delivery-Platform
+```
+
+### Environment Configuration
+
+Generate a local signing key on first setup. The defaults expose the web app on port `3000`, the API on `5050` and TCP on `12345`.
+
+```sh
+test -f .env || (umask 077 && sed "s/^JWT_SECRET=$/JWT_SECRET=$(openssl rand -hex 32)/" .env.example > .env)
+```
+
+### Running with Docker
+
+```sh
+docker compose up --build -d --wait
+```
+
+Once the web server has compiled, open [the web app](http://127.0.0.1:3000), select **Sign up** and log in. The API seeds two restaurants on an empty database. Choose **View Menu**, add a dish, select **Complete Order** and open **My Order History**.
+
+[Start Expo separately](mobile/README.md) or see the [local setup guide](docs/running.md) for port changes and troubleshooting. Run `docker compose stop` to stop the services and retain the data.
+
+### Testing
+
+```sh
+docker build --target builder -t food-delivery-tests .
+docker run --rm --network none food-delivery-tests ctest --test-dir build --output-on-failure
+docker compose exec -T frontend npm test -- --watchAll=false --runInBand
+```
+
+The suites cover 39 C++ cases and two React flows. See the [verification guide](docs/running.md#verification) for API and TCP checks.
+
+## Project Structure
+
+| Path | Contents |
+| --- | --- |
+| [client/](client/) · [mobile/](mobile/) | React and Expo applications |
+| [src/](src/) | Express API, C++ server and Python client |
+| [src/CLI_Andy/](src/CLI_Andy/) · [src/RecommandCmake/](src/RecommandCmake/) · [src/storage/](src/storage/) | Command handlers, ranking algorithm and file storage |
+| [tests/](tests/) | Parser and command tests. Storage and ranking tests live alongside their modules. |
+| [docs/](docs/architecture.md) | Request flows, data model, protocol and setup guides |
+
+## Team & Acknowledgments
+
+**Ilay Helfgott**, **Andashaw Tefalet** and **Ido Naor** built this project as a team of three at Bar-Ilan University. We used Jira sprints, feature branches and pull requests. The project draws inspiration from food delivery platforms and has no official affiliation with Wolt.

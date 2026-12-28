@@ -17,8 +17,6 @@ adding `createdAt` and `updatedAt`.
 | `location.latitude` | Number | default `32.0840` |
 | `location.longitude` | Number | default `34.8878` |
 
-Helpers: `createUser`, `findUserByEmail`, `findUserByName`, `findUserById`, `getAllUsers`.
-
 ## Restaurant — `src/models/restaurantModel.js`
 
 | Field | Type | Constraints / default |
@@ -31,8 +29,7 @@ Helpers: `createUser`, `findUserByEmail`, `findUserByName`, `findUserById`, `get
 | `image` | String | default Unsplash URL |
 | `isActive` | Boolean | default `true` (soft‑delete flag) |
 
-`deleteRestaurant` sets `isActive=false` rather than removing the document; `getAllRestaurants`
-defaults to returning only active restaurants.
+`deleteRestaurant` sets `isActive=false`. By default, `getAllRestaurants` returns active restaurants.
 
 ## Product — `src/models/productModel.js`
 
@@ -57,7 +54,7 @@ defaults to returning only active restaurants.
 | `total` | Number | required |
 | `items` | `[OrderItem]` | embedded sub‑documents, default `[]` |
 | `date` | String | human‑readable `en-GB`, default now |
-| `status` | String | default `'good'`; cancellation → `'canceled'` |
+| `status` | String | default `'good'`, changes to `'canceled'` on cancellation |
 
 ### OrderItem (embedded sub‑schema, `_id: false`)
 
@@ -68,13 +65,10 @@ defaults to returning only active restaurants.
 | `price` | Number | required |
 | `quantity` | Number | required, min `1` |
 
-Behavior notes: `updateOrder` and `cancelOrder` refuse to act on an already‑canceled order;
+`updateOrder` and `cancelOrder` refuse to act on an already‑canceled order.
 `toPublicOrder` derives a fallback `date` from `createdAt` or the ObjectId timestamp when `date` is
 absent.
 
-## Legacy schema note
+## Recommendation history
 
-`src/models/schemas.js` documents the **pre‑MongoDB** in‑memory data shapes (numeric IDs, e.g.
-`OrderSchema.items = "array of { productId, quantity }"`). These are historical; the Mongoose models
-above are the current source of truth. The C++ server keeps its own separate persistence in
-`data/users.txt` (`userId:pid1,pid2,...`).
+The [C++ service](recommendations.md#storage-and-integration) stores integer user and product IDs in its own file. It has no MongoDB connection.
